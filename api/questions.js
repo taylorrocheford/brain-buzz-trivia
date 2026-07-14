@@ -1,0 +1,158 @@
+// Brain Buzz — general knowledge trivia for ages 7-13.
+// Server-side ONLY. The answer key never reaches players' browsers.
+//
+// Each question: { q, cat, options:[4], correct: 0-3, fact }
+//   `cat` is one of the CATEGORIES keys below.
+//   `fact` is a fun blurb shown on the host screen at reveal time.
+
+const CATEGORIES = [
+  { key: "animals",  label: "Animals",        emoji: "🐾" },
+  { key: "science",  label: "Science",        emoji: "🔬" },
+  { key: "space",    label: "Space",          emoji: "🚀" },
+  { key: "geography",label: "Geography",      emoji: "🌍" },
+  { key: "history",  label: "History",        emoji: "🏛️" },
+  { key: "sports",   label: "Sports",         emoji: "🏆" },
+  { key: "movies",   label: "Movies & Music", emoji: "🎬" },
+  { key: "funfacts", label: "Fun Facts",      emoji: "✨" },
+];
+
+const QUESTIONS = [
+  // ================================ ANIMALS ================================
+  { cat: "animals", q: "Which is the largest animal on Earth?", options: ["Blue whale", "African elephant", "Giraffe", "Great white shark"], correct: 0, fact: "A blue whale's heart alone can be as big as a small car!" },
+  { cat: "animals", q: "How many legs does a spider have?", options: ["6", "8", "10", "4"], correct: 1, fact: "Insects have 6 legs — but spiders are arachnids, with 8." },
+  { cat: "animals", q: "What is a baby kangaroo called?", options: ["A joey", "A cub", "A kit", "A calf"], correct: 0, fact: "A newborn joey is only about the size of a jellybean." },
+  { cat: "animals", q: "Which of these birds cannot fly?", options: ["Penguin", "Eagle", "Sparrow", "Owl"], correct: 0, fact: "Penguins can't fly through the air, but they 'fly' through water using their flippers." },
+  { cat: "animals", q: "What is the fastest land animal?", options: ["Cheetah", "Lion", "Horse", "Greyhound"], correct: 0, fact: "A cheetah can sprint up to about 70 miles per hour — faster than a car on the highway." },
+  { cat: "animals", q: "How many hearts does an octopus have?", options: ["1", "2", "3", "8"], correct: 2, fact: "Two hearts pump blood to the gills, and one pumps it to the rest of the body." },
+  { cat: "animals", q: "What is a group of lions called?", options: ["A pride", "A pack", "A herd", "A flock"], correct: 0, fact: "A pack is for wolves, a herd for cows, and a flock for birds." },
+  { cat: "animals", q: "Which of these mammals can truly fly?", options: ["Bat", "Flying squirrel", "Owl", "Penguin"], correct: 0, fact: "Bats are the only mammals that can actually fly — flying squirrels only glide." },
+  { cat: "animals", q: "What do bees make?", options: ["Honey", "Milk", "Silk", "Web"], correct: 0, fact: "Bees visit millions of flowers to make a single jar of honey." },
+  { cat: "animals", q: "What is the tallest animal in the world?", options: ["Giraffe", "Elephant", "Ostrich", "Horse"], correct: 0, fact: "A giraffe's neck alone can be over 6 feet long — taller than most adults." },
+  { cat: "animals", q: "A tadpole grows up to become a…?", options: ["Frog", "Fish", "Butterfly", "Snake"], correct: 0, fact: "Tadpoles slowly grow legs and lose their tails as they become frogs." },
+  { cat: "animals", q: "Which sea creature has eight arms?", options: ["Octopus", "Squid", "Jellyfish", "Starfish"], correct: 0, fact: "'Octo' means eight! A squid has ten arms, not eight." },
+  { cat: "animals", q: "What do you call an animal that eats only plants?", options: ["Herbivore", "Carnivore", "Omnivore", "Predator"], correct: 0, fact: "A carnivore eats meat, and an omnivore eats both plants and meat." },
+  { cat: "animals", q: "Which animal is famous for its black and white stripes and lives in Africa?", options: ["Zebra", "Leopard", "Panda", "Skunk"], correct: 0, fact: "Every zebra's stripe pattern is unique — like a fingerprint." },
+  { cat: "animals", q: "What do we call an animal that is awake at night and sleeps during the day?", options: ["Nocturnal", "Extinct", "Hibernating", "Migrating"], correct: 0, fact: "Owls and bats are nocturnal — perfect night-time hunters." },
+
+  // ================================ SCIENCE ================================
+  { cat: "science", q: "What gas do plants take IN that we breathe OUT?", options: ["Carbon dioxide", "Oxygen", "Helium", "Nitrogen"], correct: 0, fact: "Plants breathe in carbon dioxide and give us oxygen in return." },
+  { cat: "science", q: "What is H₂O better known as?", options: ["Water", "Salt", "Air", "Gold"], correct: 0, fact: "The '2' means every water molecule has two hydrogen atoms and one oxygen." },
+  { cat: "science", q: "How many bones are in the adult human body?", options: ["206", "100", "300", "150"], correct: 0, fact: "Babies are actually born with about 300 bones — some fuse together as they grow." },
+  { cat: "science", q: "Which organ pumps blood all around your body?", options: ["The heart", "The brain", "The lungs", "The liver"], correct: 0, fact: "Your heart beats around 100,000 times every single day." },
+  { cat: "science", q: "What force pulls objects down toward the ground?", options: ["Gravity", "Magnetism", "Friction", "Electricity"], correct: 0, fact: "Gravity is what keeps you from floating off into space." },
+  { cat: "science", q: "What are the three main states of matter?", options: ["Solid, liquid, gas", "Hot, cold, warm", "Big, small, medium", "Rock, water, air"], correct: 0, fact: "Water is amazing — it can be a solid (ice), a liquid, and a gas (steam)." },
+  { cat: "science", q: "Which part of a plant takes in water from the soil?", options: ["The roots", "The leaves", "The flowers", "The petals"], correct: 0, fact: "Roots also anchor the plant so it doesn't blow away." },
+  { cat: "science", q: "What color do you get when you mix blue and yellow paint?", options: ["Green", "Purple", "Orange", "Brown"], correct: 0, fact: "Blue + yellow = green. Red + blue = purple. Red + yellow = orange." },
+  { cat: "science", q: "Which part of your body controls everything you think and do?", options: ["The brain", "The heart", "The stomach", "The lungs"], correct: 0, fact: "Your brain sends messages through your body faster than a race car." },
+  { cat: "science", q: "What tool would you use to see tiny things like cells?", options: ["Microscope", "Telescope", "Periscope", "Kaleidoscope"], correct: 0, fact: "A telescope is the opposite — it makes far-away things look closer." },
+  { cat: "science", q: "What do we call a scientist who studies living things?", options: ["Biologist", "Chemist", "Geologist", "Astronomer"], correct: 0, fact: "'Bio' means life, so a biologist studies all living things." },
+  { cat: "science", q: "What is frozen water called?", options: ["Ice", "Steam", "Fog", "Rain"], correct: 0, fact: "Water freezes into ice at 32°F (0°C)." },
+  { cat: "science", q: "What do we call it when a caterpillar changes into a butterfly?", options: ["Metamorphosis", "Photosynthesis", "Evaporation", "Gravity"], correct: 0, fact: "Inside the chrysalis, the caterpillar's body completely rebuilds itself." },
+  { cat: "science", q: "Which sense do you use your nose for?", options: ["Smell", "Taste", "Sight", "Hearing"], correct: 0, fact: "Your sense of smell actually helps you taste food, too." },
+  { cat: "science", q: "What do plants use from the Sun to make their food?", options: ["Sunlight", "Moonlight", "Wind", "Rocks"], correct: 0, fact: "This food-making process using sunlight is called photosynthesis." },
+
+  // ================================= SPACE =================================
+  { cat: "space", q: "Which planet is known as the Red Planet?", options: ["Mars", "Jupiter", "Saturn", "Mercury"], correct: 0, fact: "Mars looks red because of rusty iron dust covering its surface." },
+  { cat: "space", q: "What is the largest planet in our solar system?", options: ["Jupiter", "Saturn", "Earth", "Neptune"], correct: 0, fact: "Jupiter is so big that all the other planets could fit inside it." },
+  { cat: "space", q: "What do we call a person who travels into space?", options: ["Astronaut", "Pilot", "Sailor", "Explorer"], correct: 0, fact: "In Russia, space travelers are called 'cosmonauts.'" },
+  { cat: "space", q: "Which planet is famous for its beautiful rings?", options: ["Saturn", "Mars", "Earth", "Venus"], correct: 0, fact: "Saturn's rings are made of billions of chunks of ice and rock." },
+  { cat: "space", q: "What is Earth's only natural satellite?", options: ["The Moon", "The Sun", "Mars", "A comet"], correct: 0, fact: "The Moon is slowly drifting away from Earth — about an inch and a half each year." },
+  { cat: "space", q: "How many planets are in our solar system?", options: ["8", "9", "7", "10"], correct: 0, fact: "Pluto used to be the 9th, but in 2006 it was reclassified as a dwarf planet." },
+  { cat: "space", q: "What is the name of the galaxy we live in?", options: ["The Milky Way", "Andromeda", "The Big Dipper", "The Sun"], correct: 0, fact: "Our Milky Way galaxy has more than 100 billion stars." },
+  { cat: "space", q: "Which planet is closest to the Sun?", options: ["Mercury", "Venus", "Earth", "Mars"], correct: 0, fact: "Even though it's closest to the Sun, Mercury isn't the hottest planet — Venus is." },
+  { cat: "space", q: "What did humans first land on in 1969?", options: ["The Moon", "Mars", "The Sun", "Venus"], correct: 0, fact: "Neil Armstrong was the first person to walk on the Moon." },
+  { cat: "space", q: "What do we call a rock from space that lands on Earth?", options: ["A meteorite", "An asteroid", "A comet", "A satellite"], correct: 0, fact: "While it's still burning through the sky, it's called a meteor." },
+  { cat: "space", q: "What tool do astronomers use to study faraway stars?", options: ["A telescope", "A microscope", "A stethoscope", "Binoculars"], correct: 0, fact: "The Hubble Space Telescope orbits Earth, taking amazing photos of space." },
+  { cat: "space", q: "What is a 'shooting star' actually?", options: ["A meteor burning up", "A planet", "A satellite", "A comet"], correct: 0, fact: "It's not a star at all — it's a tiny space rock burning up in our air." },
+  { cat: "space", q: "The Sun is actually what kind of object?", options: ["A star", "A planet", "A moon", "A comet"], correct: 0, fact: "The Sun is a giant ball of super-hot gas — our nearest star." },
+  { cat: "space", q: "What keeps astronauts safe and lets them breathe in space?", options: ["A spacesuit", "A raincoat", "A parachute", "A backpack"], correct: 0, fact: "A spacesuit is like a tiny personal spaceship you wear." },
+  { cat: "space", q: "Which planet do we live on?", options: ["Earth", "Mars", "Venus", "Jupiter"], correct: 0, fact: "Earth is the only planet we KNOW has life — so far!" },
+
+  // =============================== GEOGRAPHY ===============================
+  { cat: "geography", q: "How many continents are there on Earth?", options: ["7", "5", "6", "8"], correct: 0, fact: "They are Africa, Antarctica, Asia, Australia, Europe, North America and South America." },
+  { cat: "geography", q: "What is the largest ocean on Earth?", options: ["Pacific Ocean", "Atlantic Ocean", "Indian Ocean", "Arctic Ocean"], correct: 0, fact: "The Pacific is so huge it covers about a third of the whole planet." },
+  { cat: "geography", q: "Which is the largest hot desert in the world?", options: ["The Sahara", "The Gobi", "The Mojave", "The Kalahari"], correct: 0, fact: "The Sahara in Africa is almost as big as the whole United States." },
+  { cat: "geography", q: "What is the capital city of the United States?", options: ["Washington, D.C.", "New York City", "Los Angeles", "Chicago"], correct: 0, fact: "The 'D.C.' stands for District of Columbia." },
+  { cat: "geography", q: "Which country is shaped like a boot?", options: ["Italy", "France", "Spain", "Greece"], correct: 0, fact: "You can even see the 'heel' and 'toe' of the boot on a map." },
+  { cat: "geography", q: "What is the tallest mountain in the world?", options: ["Mount Everest", "K2", "Kilimanjaro", "Denali"], correct: 0, fact: "Everest stands about 29,000 feet tall — higher than planes usually fly." },
+  { cat: "geography", q: "What is the largest country in the world by area?", options: ["Russia", "Canada", "China", "USA"], correct: 0, fact: "Russia is so wide it spans 11 different time zones." },
+  { cat: "geography", q: "Which continent is the coldest and covered in ice?", options: ["Antarctica", "Europe", "Asia", "Australia"], correct: 0, fact: "Antarctica is home to penguins but has no permanent human residents." },
+  { cat: "geography", q: "What imaginary line divides Earth into the Northern and Southern halves?", options: ["The Equator", "The Prime Meridian", "The Horizon", "The Border"], correct: 0, fact: "Countries on the Equator are usually warm all year round." },
+  { cat: "geography", q: "In which country would you find the Eiffel Tower?", options: ["France", "Italy", "England", "Germany"], correct: 0, fact: "The Eiffel Tower is in Paris, the capital of France." },
+  { cat: "geography", q: "What is the smallest continent?", options: ["Australia", "Europe", "Antarctica", "South America"], correct: 0, fact: "Australia is the only continent that is also a single country." },
+  { cat: "geography", q: "Which country is home to kangaroos and koalas?", options: ["Australia", "Brazil", "India", "Canada"], correct: 0, fact: "These animals live nowhere else in the wild." },
+  { cat: "geography", q: "The huge coral reef off the coast of Australia is called the…?", options: ["Great Barrier Reef", "Coral Castle", "Bermuda Triangle", "Blue Lagoon"], correct: 0, fact: "It's so big it can be seen from space!" },
+  { cat: "geography", q: "On which continent is the country of Egypt, home of the pyramids?", options: ["Africa", "Asia", "Europe", "Australia"], correct: 0, fact: "Egypt sits in the northeast corner of Africa, along the Nile River." },
+  { cat: "geography", q: "What do you call a person who makes maps?", options: ["A cartographer", "A geographer", "A navigator", "A pilot"], correct: 0, fact: "Long ago, cartographers drew maps entirely by hand." },
+
+  // ================================ HISTORY ================================
+  { cat: "history", q: "Who was the first President of the United States?", options: ["George Washington", "Abraham Lincoln", "Thomas Jefferson", "Benjamin Franklin"], correct: 0, fact: "Washington's face is on the U.S. one-dollar bill and the quarter." },
+  { cat: "history", q: "Which ancient people built the pyramids of Giza?", options: ["The Egyptians", "The Romans", "The Greeks", "The Vikings"], correct: 0, fact: "The Great Pyramid was the tallest building in the world for nearly 4,000 years." },
+  { cat: "history", q: "What ship famously sank in 1912 after hitting an iceberg?", options: ["The Titanic", "The Mayflower", "The Santa Maria", "The Queen Mary"], correct: 0, fact: "The Titanic was called 'unsinkable' — sadly, it wasn't." },
+  { cat: "history", q: "Ancient Egyptian kings were known as…?", options: ["Pharaohs", "Emperors", "Knights", "Presidents"], correct: 0, fact: "The famous boy-king Tutankhamun (King Tut) became pharaoh at about age 9." },
+  { cat: "history", q: "Who gave the famous 'I Have a Dream' speech about equality?", options: ["Martin Luther King Jr.", "Abraham Lincoln", "George Washington", "Thomas Edison"], correct: 0, fact: "He gave the speech in 1963 to a crowd of over 250,000 people." },
+  { cat: "history", q: "Which explorer sailed across the ocean in 1492 and reached the Americas?", options: ["Christopher Columbus", "Marco Polo", "Ferdinand Magellan", "Leif Erikson"], correct: 0, fact: "He sailed with three ships: the Niña, the Pinta and the Santa María." },
+  { cat: "history", q: "What did knights wear to protect themselves in battle?", options: ["Armor", "Robes", "Capes", "Suits"], correct: 0, fact: "A full suit of metal armor could weigh over 50 pounds." },
+  { cat: "history", q: "Who is famous for the idea of gravity after supposedly seeing an apple fall?", options: ["Isaac Newton", "Albert Einstein", "Thomas Edison", "Galileo"], correct: 0, fact: "Newton figured out the rules that keep planets orbiting the Sun." },
+  { cat: "history", q: "Who is often credited with inventing the practical light bulb?", options: ["Thomas Edison", "Isaac Newton", "Alexander Bell", "Henry Ford"], correct: 0, fact: "Edison tried thousands of materials before finding one that worked." },
+  { cat: "history", q: "The giant stone statue in Egypt with a lion's body and human head is the…?", options: ["Sphinx", "Colossus", "Minotaur", "Titan"], correct: 0, fact: "The Great Sphinx of Giza is as tall as a six-story building." },
+  { cat: "history", q: "Who was the famous scientist with wild hair who created the equation E=mc²?", options: ["Albert Einstein", "Isaac Newton", "Charles Darwin", "Galileo"], correct: 0, fact: "Einstein didn't speak until he was older — but became one of history's greatest minds." },
+  { cat: "history", q: "Who were the two brothers that flew the first airplane in 1903?", options: ["The Wright Brothers", "The Mario Brothers", "The Marx Brothers", "The Grimm Brothers"], correct: 0, fact: "Their very first flight lasted only 12 seconds!" },
+  { cat: "history", q: "A scientist who digs up dinosaur bones and ancient objects is called an…?", options: ["Archaeologist", "Biologist", "Astronomer", "Chemist"], correct: 0, fact: "Paleontologists are the scientists who focus on fossils and dinosaurs." },
+  { cat: "history", q: "The long stone wall built to protect ancient China is called the…?", options: ["Great Wall of China", "Berlin Wall", "Hadrian's Wall", "Wall of Troy"], correct: 0, fact: "The Great Wall stretches over 13,000 miles in total." },
+  { cat: "history", q: "What huge reptiles ruled the Earth millions of years before people?", options: ["Dinosaurs", "Dragons", "Mammoths", "Giant crocodiles"], correct: 0, fact: "The word 'dinosaur' means 'terrible lizard' in Greek." },
+
+  // ================================= SPORTS =================================
+  { cat: "sports", q: "How many players from one team are on a soccer field at a time?", options: ["11", "9", "7", "5"], correct: 0, fact: "That includes the goalkeeper, the only player allowed to use their hands." },
+  { cat: "sports", q: "How often are the Summer Olympic Games held?", options: ["Every 4 years", "Every year", "Every 2 years", "Every 10 years"], correct: 0, fact: "The very first modern Olympics were held in Athens, Greece, in 1896." },
+  { cat: "sports", q: "In baseball, how many strikes make an 'out'?", options: ["3", "2", "4", "1"], correct: 0, fact: "'Three strikes and you're out!' is a phrase people use in everyday life, too." },
+  { cat: "sports", q: "Which sport uses a racket and a 'shuttlecock'?", options: ["Badminton", "Tennis", "Baseball", "Golf"], correct: 0, fact: "A shuttlecock, or 'birdie,' can zoom off a racket at over 200 mph." },
+  { cat: "sports", q: "How many rings are on the Olympic flag?", options: ["5", "4", "6", "3"], correct: 0, fact: "The five rings represent the five parts of the world that come together." },
+  { cat: "sports", q: "In which sport can you score a 'touchdown'?", options: ["American football", "Soccer", "Basketball", "Hockey"], correct: 0, fact: "A touchdown is worth 6 points." },
+  { cat: "sports", q: "Scoring three goals in one soccer game is called a…?", options: ["Hat-trick", "Home run", "Slam dunk", "Touchdown"], correct: 0, fact: "The name comes from an old cricket tradition of giving a player a hat." },
+  { cat: "sports", q: "Which sport is played on a court with a hoop and a bouncing ball?", options: ["Basketball", "Soccer", "Baseball", "Golf"], correct: 0, fact: "A slam dunk is when a player jumps and pushes the ball down through the hoop." },
+  { cat: "sports", q: "Who blows the whistle and makes sure players follow the rules?", options: ["The referee", "The coach", "The captain", "The announcer"], correct: 0, fact: "In some sports the referee is called an 'umpire.'" },
+  { cat: "sports", q: "Which sport uses a bat, four bases, and a diamond-shaped field?", options: ["Baseball", "Cricket", "Hockey", "Golf"], correct: 0, fact: "Hitting the ball out of the park scores a 'home run.'" },
+  { cat: "sports", q: "In golf, what is the goal?", options: ["Get the ball in the hole in the fewest hits", "Hit the ball the farthest", "Score the most goals", "Run the fastest lap"], correct: 0, fact: "A 'hole in one' is when you sink the ball with a single swing — very rare!" },
+  { cat: "sports", q: "What do you wear on your feet to glide across ice?", options: ["Ice skates", "Roller skates", "Skis", "Cleats"], correct: 0, fact: "Ice skates have a thin metal blade that glides on the ice." },
+  { cat: "sports", q: "How many points is a basketball free throw worth?", options: ["1", "2", "3", "4"], correct: 0, fact: "Shots from far away, behind the arc, are worth 3 points." },
+  { cat: "sports", q: "Which famous tennis tournament is played on grass courts in England?", options: ["Wimbledon", "The Super Bowl", "The World Cup", "The Masters"], correct: 0, fact: "Wimbledon players traditionally wear all-white outfits." },
+  { cat: "sports", q: "What race combines swimming, biking, and running all in one event?", options: ["Triathlon", "Marathon", "Relay", "Sprint"], correct: 0, fact: "'Tri' means three — for the three sports combined." },
+
+  // ============================= MOVIES & MUSIC =============================
+  { cat: "movies", q: "In 'Toy Story,' what kind of toy is Woody?", options: ["A cowboy", "A robot", "A space ranger", "A dinosaur"], correct: 0, fact: "His friend Buzz Lightyear is the space ranger." },
+  { cat: "movies", q: "In 'Frozen,' which sister has icy magic powers?", options: ["Elsa", "Anna", "Rapunzel", "Moana"], correct: 0, fact: "Her power song 'Let It Go' won an Academy Award." },
+  { cat: "movies", q: "What kind of instrument has 88 keys?", options: ["Piano", "Guitar", "Drums", "Violin"], correct: 0, fact: "A piano has both black and white keys, made to be played with all ten fingers." },
+  { cat: "movies", q: "In 'Harry Potter,' what sport is played flying on broomsticks?", options: ["Quidditch", "Wizard chess", "Dodgeball", "Fencing"], correct: 0, fact: "Catching the tiny golden 'Snitch' wins the game 150 points." },
+  { cat: "movies", q: "What are the small yellow characters who love bananas in 'Despicable Me'?", options: ["Minions", "Smurfs", "Oompa Loompas", "Teletubbies"], correct: 0, fact: "Minions speak their own silly language called 'Minionese.'" },
+  { cat: "movies", q: "How many strings does a standard guitar have?", options: ["6", "4", "8", "12"], correct: 0, fact: "A bass guitar usually has just 4 strings." },
+  { cat: "movies", q: "In 'Star Wars,' what is the name of the small, wise, green Jedi master?", options: ["Yoda", "Luke", "Han Solo", "Chewbacca"], correct: 0, fact: "Yoda speaks in a funny backwards way: 'Do or do not, there is no try.'" },
+  { cat: "movies", q: "Which movie features a clownfish named Nemo who gets lost?", options: ["Finding Nemo", "Shark Tale", "The Little Mermaid", "Moana"], correct: 0, fact: "His dad Marlin crosses the whole ocean to find him." },
+  { cat: "movies", q: "What do you call the words of a song?", options: ["Lyrics", "Chords", "Beats", "Rhythm"], correct: 0, fact: "The person who writes lyrics is called a songwriter or lyricist." },
+  { cat: "movies", q: "Which superhero is called the 'Caped Crusader' and protects Gotham City?", options: ["Batman", "Superman", "Iron Man", "The Flash"], correct: 0, fact: "Batman has no superpowers — just gadgets, smarts, and training." },
+  { cat: "movies", q: "In 'Spider-Man,' how does Peter Parker get his powers?", options: ["A radioactive spider bite", "A magic ring", "A lightning strike", "A secret potion"], correct: 0, fact: "'With great power comes great responsibility' is his famous motto." },
+  { cat: "movies", q: "Which green ogre stars in a famous animated movie with a donkey sidekick?", options: ["Shrek", "The Hulk", "Yoda", "Gru"], correct: 0, fact: "Shrek lives in a swamp and loves his peace and quiet." },
+  { cat: "movies", q: "What instrument do you hit with sticks to keep the beat?", options: ["Drums", "Flute", "Trumpet", "Harp"], correct: 0, fact: "A full drum set is played with both hands AND both feet." },
+  { cat: "movies", q: "In the 'do-re-mi' scale, which note comes right after 'do, re, mi'?", options: ["Fa", "So", "La", "Ti"], correct: 0, fact: "The full scale goes do-re-mi-fa-so-la-ti-do." },
+  { cat: "movies", q: "Which movie features a snowman named Olaf who loves warm hugs?", options: ["Frozen", "Tangled", "Moana", "Encanto"], correct: 0, fact: "Olaf dreams about summer, even though he's made of snow!" },
+
+  // ============================== FUN FACTS ==============================
+  { cat: "funfacts", q: "How many colors are in a rainbow?", options: ["7", "5", "6", "8"], correct: 0, fact: "Red, orange, yellow, green, blue, indigo, violet — remember 'ROY G. BIV.'" },
+  { cat: "funfacts", q: "How many days are in a week?", options: ["7", "5", "10", "12"], correct: 0, fact: "The word 'week' comes from an old word meaning 'a turning' of time." },
+  { cat: "funfacts", q: "What is a baby dog called?", options: ["A puppy", "A kitten", "A cub", "A foal"], correct: 0, fact: "A baby cat is a kitten, and a baby horse is a foal." },
+  { cat: "funfacts", q: "How many sides does a triangle have?", options: ["3", "4", "5", "6"], correct: 0, fact: "'Tri' means three — like a tricycle's three wheels." },
+  { cat: "funfacts", q: "What is 7 + 8?", options: ["15", "14", "16", "13"], correct: 0, fact: "A quick trick: 7 + 8 is the same as 7 + 7 + 1 = 15." },
+  { cat: "funfacts", q: "What do you call a word that means the SAME as another, like 'big' and 'large'?", options: ["A synonym", "An antonym", "A homonym", "A pronoun"], correct: 0, fact: "An antonym is the opposite — like 'big' and 'small.'" },
+  { cat: "funfacts", q: "How many minutes are in one hour?", options: ["60", "30", "100", "24"], correct: 0, fact: "And there are 24 hours in a day — that's 1,440 minutes!" },
+  { cat: "funfacts", q: "What shape has four equal sides and four square corners?", options: ["A square", "A triangle", "A circle", "A pentagon"], correct: 0, fact: "A rectangle has four right angles too, but its sides aren't all equal." },
+  { cat: "funfacts", q: "How many months are in a year?", options: ["12", "10", "24", "6"], correct: 0, fact: "February is the shortest month, with only 28 days (29 in a leap year)." },
+  { cat: "funfacts", q: "What is half of 100?", options: ["50", "25", "20", "75"], correct: 0, fact: "Half means splitting something into two equal parts." },
+  { cat: "funfacts", q: "What do you call describing words like 'red,' 'tall,' or 'happy'?", options: ["Adjectives", "Verbs", "Nouns", "Numbers"], correct: 0, fact: "Verbs are action words like 'run' and 'jump'; nouns name people, places, and things." },
+  { cat: "funfacts", q: "How many legs does an insect have?", options: ["6", "8", "4", "10"], correct: 0, fact: "If it has 8 legs, it's not an insect — it's likely an arachnid, like a spider." },
+  { cat: "funfacts", q: "What is the opposite of 'day'?", options: ["Night", "Noon", "Morning", "Evening"], correct: 0, fact: "Night falls when your part of Earth turns away from the Sun." },
+  { cat: "funfacts", q: "How many wheels does a bicycle have?", options: ["2", "3", "4", "1"], correct: 0, fact: "'Bi' means two — a tricycle ('tri') has three." },
+  { cat: "funfacts", q: "What is 9 × 3?", options: ["27", "24", "29", "18"], correct: 0, fact: "A trick for 9s: the digits of the answer always add up to 9 (2 + 7 = 9)." },
+];
+
+module.exports = QUESTIONS;
+module.exports.CATEGORIES = CATEGORIES;
